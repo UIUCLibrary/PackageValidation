@@ -39,10 +39,10 @@ tox-uv = [
     "tox-uv-bare"
 ]
 test = [
-    "coverage[toml]",
     "pytest",
 ]
 dev = [
+    "coverage[toml]",
     {include-group = "docs"},
     {include-group = "lint"},
     {include-group = "test"},

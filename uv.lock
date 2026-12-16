@@ -335,7 +335,6 @@ release = [
     { name = "twine" },
 ]
 test = [
-    { name = "coverage", extra = ["toml"] },
     { name = "pytest" },
 ]
 tox = [
@@ -384,10 +383,7 @@ lint = [
     { name = "mypy" },
 ]
 release = [{ name = "twine" }]
-test = [
-    { name = "coverage", extras = ["toml"] },
-    { name = "pytest" },
-]
+test = [{ name = "pytest" }]
 tox = [{ name = "tox" }]
 tox-uv = [
     { name = "tox" },
