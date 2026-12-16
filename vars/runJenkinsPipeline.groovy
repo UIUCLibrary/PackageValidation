@@ -27,25 +27,16 @@ def getExclusions(config){
         }
     }
 }
-
 def getConfig(){
-    def configData = [:]
     node(){
         checkout scm
-        def configID = 'uiucprescon_package_validation_pipeline_config'
-        def defaultConfigFile = 'ci/jenkins/jenkins_config.json'
-        try{
-            configFileProvider([configFile(fileId: configID, variable: 'config_file')]) {
-                echo "Using configuration from: \"$configID\""
-                configData = readJSON( file: config_file)
-            }
-        } catch (e){
-            echo "Using default configuration in ${defaultConfigFile}. To override, create a new config file in Jenkins with id: \"${configID}\""
-            configData = readJSON( file: defaultConfigFile)
-        }
+        def configCode = load('ci/jenkins/config.groovy')
+        def config = configCode.getConfig(
+            configId: 'uiucprescon_package_validation_pipeline_config',
+            defaultConfigFile: 'ci/jenkins/jenkins_config.json'
+        )
+        return config
     }
-    configData['supporting']['exclusions'] = getExclusions(configData)
-    return configData
 }
 
 def testMacOSPackage(architecture, packageType, pythonVersion){
@@ -207,7 +198,7 @@ def call(){
             ]
         )
     )
-    def config = getConfig()
+
     def MAX_RETRIES = 3
     pipeline {
         agent none
@@ -637,42 +628,45 @@ def call(){
                             equals expected: true, actual: params.TEST_PACKAGES
                         }
                         steps{
-                            customMatrix(
-                                axes: [
-                                    [
-                                        name: 'PYTHON_VERSION',
-                                        values: config['supporting']['pythonVersions']
+                            script{
+                                def config = getConfig()
+                                customMatrix(
+                                    axes: [
+                                        [
+                                            name: 'PYTHON_VERSION',
+                                            values: config['supporting']['pythonVersions']
+                                        ],
+                                        [
+                                            name: 'OS',
+                                            values: config['supporting']['os']
+                                        ],
+                                        [
+                                            name: 'ARCHITECTURE',
+                                            values: config['supporting']['architecture']
+                                        ],
+                                        [
+                                            name: 'PACKAGE_TYPE',
+                                            values: ['wheel', 'sdist'],
+                                        ]
                                     ],
-                                    [
-                                        name: 'OS',
-                                        values: config['supporting']['os']
-                                    ],
-                                    [
-                                        name: 'ARCHITECTURE',
-                                        values: config['supporting']['architecture']
-                                    ],
-                                    [
-                                        name: 'PACKAGE_TYPE',
-                                        values: ['wheel', 'sdist'],
-                                    ]
-                                ],
-                                excludes: config['supporting']['exclusions'],
-                                when: {entry -> "INCLUDE_${entry.OS}-${entry.ARCHITECTURE}".toUpperCase() && params["INCLUDE_${entry.OS}-${entry.ARCHITECTURE}".toUpperCase()]},
-                                stages: [
-                                    { entry ->
-                                        switch(entry.OS){
-                                            case 'linux':
-                                                return testLinuxPackage(entry.ARCHITECTURE, entry.PACKAGE_TYPE, entry.PYTHON_VERSION)
-                                            case 'windows':
-                                                return testWindowsPackage(entry.ARCHITECTURE, entry.PACKAGE_TYPE, entry.PYTHON_VERSION)
-                                            case 'macos':
-                                                return testMacOSPackage(entry.ARCHITECTURE, entry.PACKAGE_TYPE, entry.PYTHON_VERSION)
-                                            default:
-                                                error("Unsupported OS: ${entry.OS}")
+                                    excludes: config['supporting']['exclusions'],
+                                    when: {entry -> "INCLUDE_${entry.OS}-${entry.ARCHITECTURE}".toUpperCase() && params["INCLUDE_${entry.OS}-${entry.ARCHITECTURE}".toUpperCase()]},
+                                    stages: [
+                                        { entry ->
+                                            switch(entry.OS){
+                                                case 'linux':
+                                                    return testLinuxPackage(entry.ARCHITECTURE, entry.PACKAGE_TYPE, entry.PYTHON_VERSION)
+                                                case 'windows':
+                                                    return testWindowsPackage(entry.ARCHITECTURE, entry.PACKAGE_TYPE, entry.PYTHON_VERSION)
+                                                case 'macos':
+                                                    return testMacOSPackage(entry.ARCHITECTURE, entry.PACKAGE_TYPE, entry.PYTHON_VERSION)
+                                                default:
+                                                    error("Unsupported OS: ${entry.OS}")
+                                            }
                                         }
-                                    }
-                                ]
-                            )
+                                    ]
+                                )
+                            }
                         }
                     }
                 }
