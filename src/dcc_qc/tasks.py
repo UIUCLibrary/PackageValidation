@@ -1,12 +1,7 @@
-import typing
-
 import logging
 
-from dcc_qc.checkers import results
-from dcc_qc import task_states
-from dcc_qc import process
+from dcc_qc import process, task_states
 from dcc_qc.task_states import statuses
-
 
 
 class Task:
@@ -46,7 +41,7 @@ class Task:
 
     @property
     def name(self):
-        """Short and human-readable result_type explaining what the task does."""
+        """Short human-readable result_type explaining what the task does."""
         return self._name
 
     @property
@@ -55,11 +50,11 @@ class Task:
 
     def _run_process(self, process_to_run):
         logger = logging.getLogger(__name__)
-        logger.debug("Running process: {}".format(process_to_run))
+        logger.debug(f"Running process: {process_to_run}")
         process_to_run.run()
 
         for error in process_to_run.errors:
-            logger.debug("Process validation error: {}".format(error))
+            logger.debug(f"Process validation error: {error}")
             self._errors.append(error)
 
         if isinstance(process_to_run, process.AbsProcessorResults):

@@ -4,7 +4,7 @@ from dcc_qc import checkers
 
 
 class AbsProcess(metaclass=abc.ABCMeta):
-    """Implement this abstract class to to use a process with the task manager."""
+    """Implement this abstract class to use a process with task manager."""
 
     suite = None
 
@@ -27,11 +27,14 @@ class AbsProcess(metaclass=abc.ABCMeta):
         pass
 
     def __str__(self):
-        return "{} {}".format(self.name, super.__str__(self))
+        return f"{self.name} {super().__str__()}"
 
 
 class AbsProcessInput(metaclass=abc.ABCMeta):
-    """Abstract class to be used with AbsProcess. Implement if the process has an input"""
+    """Abstract class to be used with AbsProcess.
+
+    Implement if the process has an input
+    """
 
     @abc.abstractmethod
     def set_input(self, value):
@@ -39,10 +42,12 @@ class AbsProcessInput(metaclass=abc.ABCMeta):
 
 
 class AbsProcessorResults(metaclass=abc.ABCMeta):
-    """Abstract class to be uses with AbsProcess. Implement if the process has a return data"""
+    """Abstract class to be uses with AbsProcess.
+
+    Implement if the process has a return data.
+    """
 
     @property
     @abc.abstractmethod
     def result(self) -> checkers.Results:
         pass
-

@@ -1,9 +1,7 @@
-from .profile import AbsProfile
-import os
-from dcc_qc import tasks, packages
-from dcc_qc import validation_processors
-from dcc_qc.validator.validator import HathiSubmitValidator
+from dcc_qc import packages
 from dcc_qc.packages import abs_package
+from dcc_qc.profiles.profile import AbsProfile
+from dcc_qc.validator.validator import HathiSubmitValidator
 
 
 class HathiSubmit(AbsProfile):

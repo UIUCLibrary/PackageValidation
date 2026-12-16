@@ -2,28 +2,37 @@ import os
 import re
 
 from dcc_qc import checkers
-from dcc_qc.checkers.abs_checkers import AbsChecker
 from dcc_qc.checkers import error_message
+from dcc_qc.checkers.abs_checkers import AbsChecker
 
 
 class PresCompletenessChecker(AbsChecker):
     @staticmethod
     def find_missing_by_number(path):
-        files = [x.name for x in filter(lambda i: os.path.splitext(i.name)[1] == ".tif", os.scandir(path))]
+        files = [
+            x.name
+            for x in filter(
+                lambda i: os.path.splitext(i.name)[1] == ".tif",
+                os.scandir(path),
+            )
+        ]
         if not files:
-            raise FileNotFoundError("No files found in {}".format(path))
+            raise FileNotFoundError(f"No files found in {path}")
         values = []
         for f in files:
             try:
                 values.append(int(os.path.splitext(f)[0]))
-            except ValueError as e:
+            except ValueError:
                 pass
         highest_value = sorted(values)[-1]
         if highest_value > 99999999:
-            raise ValueError("Unable to determine the expected file names based on files in path")
+            raise ValueError(
+                "Unable to determine the expected file names based "
+                "on files in path"
+            )
 
         for i in range(1, highest_value):
-            expected_file_name = "{}.tif".format(str(i).zfill(8))
+            expected_file_name = f"{str(i).zfill(8)}.tif"
             if expected_file_name not in os.listdir(path):
                 yield expected_file_name
 
@@ -41,15 +50,20 @@ class PresCompletenessChecker(AbsChecker):
 
             if missing:
                 valid = False
+                missing_files = ", ".join(missing)
                 new_error = error_message.ValidationError(
-                    "Expected files [{}] not found in preservation folder".format(", ".join(missing)),
-                    group=error_group)
+                    f"Expected files [{missing_files}] not found in "
+                    f"preservation folder",
+                    group=error_group,
+                )
                 new_error.source = path
                 errors.append(new_error)
         except ValueError as e:
             valid = False
-            new_error = error_message.ValidationError("Error trying to find missing files. Reason: {}".format(e),
-                                                      group=error_group)
+            new_error = error_message.ValidationError(
+                f"Error trying to find missing files. Reason: {e}",
+                group=error_group,
+            )
             new_error.source = path
             errors.append(new_error)
         except FileNotFoundError as e:
@@ -57,16 +71,23 @@ class PresCompletenessChecker(AbsChecker):
             new_error = error_message.ValidationError(e, group=error_group)
             new_error.source = path
             errors.append(new_error)
-            # return checkers.Results(self.checker_name(), valid=valid, errors=errors)
         # Find missing required_files
-        missing = list(self.find_missing_required_files(path=path, expected_files=required_files))
+        missing = list(
+            self.find_missing_required_files(
+                path=path, expected_files=required_files
+            )
+        )
         if missing:
             valid = False
             new_error = error_message.ValidationError(
-                "Missing expected file(s), [{}]".format(", ".join(missing)), group=error_group)
+                "Missing expected file(s), [{}]".format(", ".join(missing)),
+                group=error_group,
+            )
             new_error.source = path
             errors.append(new_error)
-        return checkers.Results(self.checker_name(), valid=valid, errors=errors)
+        return checkers.Results(
+            self.checker_name(), valid=valid, errors=errors
+        )
 
     @staticmethod
     def checker_name():
@@ -82,7 +103,7 @@ class PresCompletenessChecker(AbsChecker):
 class PresNamingChecker(AbsChecker):
     valid_extensions = [".tif"]
     ignore_extension = [".db"]
-    valid_naming_scheme = re.compile("^\d{8}$")
+    valid_naming_scheme = re.compile(r"^\d{8}$")
 
     @staticmethod
     def checker_name():
@@ -94,27 +115,34 @@ class PresNamingChecker(AbsChecker):
         file_location = os.path.dirname(path)
         basename, extension = os.path.splitext(os.path.basename(path))
         if extension not in self.ignore_extension:
-
             if extension not in self.valid_extensions:
                 valid = False
                 new_error = error_message.ValidationError(
-                    "Invalid preservation file extension: \"{}\"".format(extension),
-                    group=path)
+                    f'Invalid preservation file extension: "{extension}"',
+                    group=path,
+                )
                 new_error.source = path
                 errors.append(new_error)
 
             # Check the image files have the full 8 digits
             if extension == ".tif":
                 if "target" not in basename:
-                    if PresNamingChecker.valid_naming_scheme.match(basename) is None:
+                    if (
+                        PresNamingChecker.valid_naming_scheme.match(basename)
+                        is None
+                    ):
                         valid = False
                         new_error = error_message.ValidationError(
-                            "Does not match the valid preservation file naming pattern",
-                            group=file_location.split(os.sep)[-1])
+                            "Does not match the valid preservation file "
+                            "naming pattern",
+                            group=file_location.split(os.sep)[-1],
+                        )
                         new_error.source = path
                         errors.append(new_error)
 
-        return checkers.Results(self.checker_name(), valid=valid, errors=errors)
+        return checkers.Results(
+            self.checker_name(), valid=valid, errors=errors
+        )
 
 
 class PresMetadataChecker(AbsChecker):
@@ -143,25 +171,31 @@ class AccessCompletenessChecker(AbsChecker):
     @staticmethod
     def find_missing_by_number(path):
         def check_ext(ext):
-            files = [x.name for x in filter(lambda i: os.path.splitext(i.name)[1] == ext, os.scandir(path))]
+            files = [
+                x.name
+                for x in filter(
+                    lambda i: os.path.splitext(i.name)[1] == ext,
+                    os.scandir(path),
+                )
+            ]
             values = []
             for f in files:
                 try:
                     values.append(int(os.path.splitext(f)[0]))
-                except ValueError as e:
+                except ValueError:
                     pass
             if files:
-                try:
-                    highest_value = sorted(values)[-1]
-                    if highest_value > 99999999:
-                        raise ValueError("Unable to determine the expected file names based on files in path")
+                highest_value = sorted(values)[-1]
+                if highest_value > 99999999:
+                    raise ValueError(
+                        "Unable to determine the expected file names based "
+                        "on files in path"
+                    )
 
-                    for i in range(1, highest_value):
-                        expected_file_name = "{}{}".format(str(i).zfill(8), ext)
-                        if expected_file_name not in os.listdir(path):
-                            yield expected_file_name
-                except IndexError as e:
-                    raise
+                for i in range(1, highest_value):
+                    expected_file_name = f"{str(i).zfill(8)}{ext}"
+                    if expected_file_name not in os.listdir(path):
+                        yield expected_file_name
 
         for r in check_ext(".jp2"):
             yield r
@@ -174,7 +208,7 @@ class AccessCompletenessChecker(AbsChecker):
 
     def check(self, path: str):
         """
-        Make sure that all files included in this folder are tiff files 
+        Make sure that all files included in this folder are tiff files
         and contain nothing else
 
         Args:
@@ -196,26 +230,30 @@ class AccessCompletenessChecker(AbsChecker):
             if missing:
                 valid = False
                 new_error = error_message.ValidationError(
-                    "Expected files [{}] not found in access folder".format(", ".join(missing)),
-                    group=path.split(os.sep)[-1])
+                    "Expected files [{}] not found in access folder".format(
+                        ", ".join(missing)
+                    ),
+                    group=path.split(os.sep)[-1],
+                )
                 new_error.source = path
                 errors.append(new_error)
         except ValueError as e:
             valid = False
-            new_error = error_message.ValidationError("Error trying to find missing files. Reason: {}".format(e),
-                                                      group=path.split(os.sep)[-1])
+            new_error = error_message.ValidationError(
+                f"Error trying to find missing files. Reason: {e}",
+                group=path.split(os.sep)[-1],
+            )
             new_error.source = path
             errors.append(new_error)
 
         # Sort the files into their own category
         for root, dirs, files in os.walk(path):
             for file_ in files:
-
                 # if the filename is the required files set, remove them
                 if file_ in required_files:
                     required_files.remove(file_)
 
-                basename, ext = os.path.splitext(file_)
+                _basename, ext = os.path.splitext(file_)
                 if ext in valid_image_extensions:
                     image_files.add((root, file_))
                 elif ext in valid_text_extensions:
@@ -225,12 +263,17 @@ class AccessCompletenessChecker(AbsChecker):
         if required_files:
             valid = False
             new_error = error_message.ValidationError(
-                "Missing expected file(s), [{}]".format(", ".join(required_files)))
+                "Missing expected file(s), [{}]".format(
+                    ", ".join(required_files)
+                )
+            )
             new_error.source = path
             errors.append(new_error)
             # errors.append("{} is missing {}".format(path, _file))
 
-        return checkers.Results(self.checker_name(), valid=valid, errors=errors)
+        return checkers.Results(
+            self.checker_name(), valid=valid, errors=errors
+        )
 
 
 class AccessNamingChecker(AbsChecker):
@@ -241,7 +284,7 @@ class AccessNamingChecker(AbsChecker):
         "meta.yml",
         "checksum.md5",
     ]
-    valid_naming_scheme = re.compile("^\d{8}$")
+    valid_naming_scheme = re.compile(r"^\d{8}$")
 
     @staticmethod
     def checker_name():
@@ -253,16 +296,21 @@ class AccessNamingChecker(AbsChecker):
         file_location = os.path.dirname(path)
         group_name = file_location.split(os.sep)[-1]
         basename, extension = os.path.splitext(os.path.basename(path))
-        if extension in self.extensions_to_check:
-            if self.valid_naming_scheme.match(basename) is None:
-                valid = False
-                new_error = error_message.ValidationError(
-                    "Does not match the valid file pattern for preservation files",
-                    group=group_name)
-                new_error.source = path
-                errors.append(new_error)
+        if (
+            extension in self.extensions_to_check and
+            self.valid_naming_scheme.match(basename) is None
+        ):
+            valid = False
+            new_error = error_message.ValidationError(
+                "Does not match the valid file pattern for preservation files",
+                group=group_name,
+            )
+            new_error.source = path
+            errors.append(new_error)
 
-        return checkers.Results(self.checker_name(), valid=valid, errors=errors)
+        return checkers.Results(
+            self.checker_name(), valid=valid, errors=errors
+        )
 
 
 class AccessMetadataChecker(AbsChecker):
@@ -292,11 +340,14 @@ class PackageComponentChecker(AbsChecker):
         return "Package component checker"
 
     def check(self, path):
-        # NOTE: this uses the package because of the way hathi packages are formatted
+        # NOTE: this uses the package because of the way hathi packages are
+        #   formatted
         valid = True
         errors = []
 
-        return checkers.Results(self.checker_name(), valid=valid, errors=errors)
+        return checkers.Results(
+            self.checker_name(), valid=valid, errors=errors
+        )
 
 
 class PackageStructureChecker(AbsChecker):
@@ -308,4 +359,6 @@ class PackageStructureChecker(AbsChecker):
         valid = True
         errors = []
 
-        return checkers.Results(self.checker_name(), valid=valid, errors=errors)
+        return checkers.Results(
+            self.checker_name(), valid=valid, errors=errors
+        )

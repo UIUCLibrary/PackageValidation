@@ -18,12 +18,12 @@ maintainers = [
 ]
 description = "This package is for performing automated quality control tests on file packages"
 classifiers = [
-    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
     "Topic :: System :: Archiving :: Packaging",
 ]
 
 [dependency-groups]
-docs = ["sphinx", "tomli ; python_full_version < '3.11'"]
+docs = ["sphinx"]
 type_checking = [
     "mypy",
     "lxml",
@@ -39,10 +39,10 @@ tox-uv = [
     "tox-uv-bare"
 ]
 test = [
-    "coverage[toml]",
     "pytest",
 ]
 dev = [
+    "coverage[toml]",
     {include-group = "docs"},
     {include-group = "lint"},
     {include-group = "test"},

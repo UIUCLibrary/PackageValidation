@@ -13,8 +13,7 @@ class AbsPackage(metaclass=abc.ABCMeta):
         return len(list(self.get_packages(self.root_path)))
 
     def __iter__(self):
-        for i in self.get_packages(self.root_path):
-            yield i
+        yield from self.get_packages(self.root_path)
 
     @staticmethod
     @abc.abstractmethod

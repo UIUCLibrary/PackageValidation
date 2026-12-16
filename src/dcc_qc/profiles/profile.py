@@ -1,5 +1,7 @@
 import abc
+
 from dcc_qc.packages import abs_package
+
 
 class AbsProfile(metaclass=abc.ABCMeta):
     profile_name = "abstract profile"
@@ -10,5 +12,5 @@ class AbsProfile(metaclass=abc.ABCMeta):
 
     @property
     @abc.abstractmethod
-    def get_package_type(self)->abs_package.AbsPackage:
+    def get_package_type(self) -> abs_package.AbsPackage:
         pass

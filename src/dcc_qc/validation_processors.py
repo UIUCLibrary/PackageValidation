@@ -1,7 +1,3 @@
-# import dcc_qc.validators.hathi_lab_factory
-import abc
-
-from dcc_qc.checkers import hathi_lab_factory
 from dcc_qc import checkers
 from dcc_qc.process import AbsProcess, AbsProcessInput, AbsProcessorResults
 
@@ -25,12 +21,13 @@ def add_suite(cls):
         def __class__(self):
             return self.wrapped.__class__
 
-
     return Wrapper
 
 
 @add_suite
-class PackagePreservationComplete(AbsProcess, AbsProcessInput, AbsProcessorResults):
+class PackagePreservationComplete(
+    AbsProcess, AbsProcessInput, AbsProcessorResults
+):
     def setup(self):
         suite = checkers.get_check_suite(self.suite)
         self.validator = suite.preservation_checkers().completeness_checker()
@@ -57,7 +54,7 @@ class PackagePreservationComplete(AbsProcess, AbsProcessInput, AbsProcessorResul
         return self.result.errors
 
     def __str__(self):
-        return "{}: {}".format(self.name, self._path)
+        return f"{self.name}: {self._path}"
 
 
 @add_suite
@@ -84,15 +81,11 @@ class PackageAccessComplete(AbsProcess, AbsProcessInput, AbsProcessorResults):
         return "Access folder completeness test"
 
     def __str__(self):
-        return "{}: {}".format(self.name, self._path)
+        return f"{self.name}: {self._path}"
 
     @property
     def errors(self):
         return self.result.errors
-        # if len(self._result.errors) > 0:
-        #     return functools.reduce(lambda lhs, rhs: lhs + rhs, self._result, [])
-        # else:
-        #     return []
 
 
 @add_suite
@@ -122,7 +115,7 @@ class PreservationFileNaming(AbsProcess, AbsProcessInput, AbsProcessorResults):
         return self.result.errors
 
     def __str__(self):
-        return "{}: {}".format(self.name, self._filename)
+        return f"{self.name}: {self._filename}"
 
 
 @add_suite
@@ -153,11 +146,13 @@ class AccessFileNaming(AbsProcess, AbsProcessInput, AbsProcessorResults):
         return self._result.errors
 
     def __str__(self):
-        return "{}: {}".format(self.name, self._filename)
+        return f"{self.name}: {self._filename}"
 
 
 @add_suite
-class PackageStructureComplete(AbsProcess, AbsProcessInput, AbsProcessorResults):
+class PackageStructureComplete(
+    AbsProcess, AbsProcessInput, AbsProcessorResults
+):
     """Validate the existence of all required folders"""
 
     def setup(self):
@@ -186,16 +181,17 @@ class PackageStructureComplete(AbsProcess, AbsProcessInput, AbsProcessorResults)
         self._path = value
 
     def __str__(self):
-        return "{}: {}".format(self.name, self._path)
+        return f"{self.name}: {self._path}"
 
 
 @add_suite
-class PackageComponentComplete(AbsProcess, AbsProcessInput, AbsProcessorResults):
+class PackageComponentComplete(
+    AbsProcess, AbsProcessInput, AbsProcessorResults
+):
     """Validate the folders are valid when compared to each other"""
 
     def setup(self):
         suite = checkers.get_check_suite(self.suite)
-        factory = hathi_lab_factory
         self.validator = suite.package_checkers().component_complete_checker()
         self._result = None
         self._path = None
@@ -220,4 +216,4 @@ class PackageComponentComplete(AbsProcess, AbsProcessInput, AbsProcessorResults)
         self._path = value
 
     def __str__(self):
-        return "{}: {}".format(self.name, self._path)
+        return f"{self.name}: {self._path}"

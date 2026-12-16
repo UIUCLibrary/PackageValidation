@@ -335,7 +335,6 @@ release = [
     { name = "twine" },
 ]
 test = [
-    { name = "coverage", extra = ["toml"] },
     { name = "pytest" },
 ]
 tox = [
@@ -360,7 +359,6 @@ ci = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "sphinx" },
-    { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "tox" },
     { name = "twine" },
 ]
@@ -371,23 +369,16 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "sphinx" },
-    { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "tox" },
 ]
-docs = [
-    { name = "sphinx" },
-    { name = "tomli", marker = "python_full_version < '3.11'" },
-]
+docs = [{ name = "sphinx" }]
 lint = [
     { name = "flake8" },
     { name = "lxml" },
     { name = "mypy" },
 ]
 release = [{ name = "twine" }]
-test = [
-    { name = "coverage", extras = ["toml"] },
-    { name = "pytest" },
-]
+test = [{ name = "pytest" }]
 tox = [{ name = "tox" }]
 tox-uv = [
     { name = "tox" },

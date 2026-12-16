@@ -2,6 +2,7 @@ import abc
 import contextlib
 import os
 
+
 class AbsHandler(contextlib.AbstractContextManager, metaclass=abc.ABCMeta):
     def open(self):
         pass
@@ -31,7 +32,7 @@ class FileHandler(AbsHandler):
         self.filename = filename
 
     def write_data_line(self, payload):
-        self.file.write("{}\n".format(payload))
+        self.file.write(f"{payload}\n")
 
     def close(self):
         self.file.close()

@@ -20,7 +20,9 @@ class AbsBuilder(metaclass=abc.ABCMeta):
         pass
 
     @abc.abstractmethod
-    def create_preservation_checkers(self) -> abs_checkers.AbsComponentTesterFactory:
+    def create_preservation_checkers(
+        self,
+    ) -> abs_checkers.AbsComponentTesterFactory:
         pass
 
     @abc.abstractmethod
@@ -36,7 +38,9 @@ class HathiLabBuilder(AbsBuilder):
     def create_new(self):
         return Checkers("HathiLab")
 
-    def create_preservation_checkers(self) -> abs_checkers.AbsComponentTesterFactory:
+    def create_preservation_checkers(
+        self,
+    ) -> abs_checkers.AbsComponentTesterFactory:
         return hathi_lab_factory.PreservationCheckers()
 
     def create_access_checkers(self) -> abs_checkers.AbsComponentTesterFactory:
@@ -53,6 +57,10 @@ class Director:
     def construct(self) -> Checkers:
         new_checkers = self.builder.create_new()
         new_checkers.access_checker = self.builder.create_access_checkers()
-        new_checkers.preservation_checker = self.builder.create_package_checkers()
-        new_checkers.package_checker = self.builder.create_preservation_checkers()
+        new_checkers.preservation_checker = (
+            self.builder.create_package_checkers()
+        )
+        new_checkers.package_checker = (
+            self.builder.create_preservation_checkers()
+        )
         return new_checkers

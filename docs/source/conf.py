@@ -19,10 +19,7 @@
 #
 import os
 import sys
-if sys.version_info < (3, 11):
-    from tomli import load as load_toml
-else:
-    from tomllib import load as load_toml
+from tomllib import load as load_toml
 
 
 sys.path.insert(0, os.path.abspath('../..'))
