@@ -359,7 +359,6 @@ ci = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "sphinx" },
-    { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "tox" },
     { name = "twine" },
 ]
@@ -370,13 +369,9 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "sphinx" },
-    { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "tox" },
 ]
-docs = [
-    { name = "sphinx" },
-    { name = "tomli", marker = "python_full_version < '3.11'" },
-]
+docs = [{ name = "sphinx" }]
 lint = [
     { name = "flake8" },
     { name = "lxml" },
