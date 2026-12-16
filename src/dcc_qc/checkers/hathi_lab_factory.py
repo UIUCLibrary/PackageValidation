@@ -1,5 +1,8 @@
 from dcc_qc import checkers
-from dcc_qc.checkers.abs_checkers import AbsComponentTesterFactory, AbsPackageFactory
+from dcc_qc.checkers.abs_checkers import (
+    AbsComponentTesterFactory,
+    AbsPackageFactory,
+)
 
 
 class AccessCheckers(AbsComponentTesterFactory):

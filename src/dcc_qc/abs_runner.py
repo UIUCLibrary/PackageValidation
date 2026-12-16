@@ -1,4 +1,5 @@
 import abc
+
 from dcc_qc import task_manager
 
 
@@ -13,9 +14,7 @@ class AbsRunner(metaclass=abc.ABCMeta):
     @abc.abstractmethod
     def run(self):
         """Execute the commands in the task manager"""
-        pass
 
     @abc.abstractmethod
     def setup(self):
-        """Configure and queue of the tasks that need to be run but the task manager"""
-        pass
+        """Configure and queue tasks that need to run by the task manager."""

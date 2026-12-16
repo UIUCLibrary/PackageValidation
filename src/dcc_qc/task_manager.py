@@ -1,7 +1,5 @@
 from collections.abc import MutableSequence
-import typing
 
-from dcc_qc import process
 from dcc_qc.tasks import Task
 
 
@@ -19,8 +17,7 @@ class TaskManager(MutableSequence):
         return len(self._processes)
 
     def __iter__(self):
-        for p in self._processes:
-            yield p
+        yield from self._processes
 
     def __getitem__(self, index):
         return self._processes[index]

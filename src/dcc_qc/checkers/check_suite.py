@@ -1,10 +1,8 @@
 import abc
-
 import sys
+from inspect import getmembers, isabstract, isclass
 
-from . import abs_checkers
-from . import hathi_lab_factory, hathi_submit_factory
-from inspect import getmembers, isclass, isabstract
+from . import abs_checkers, hathi_lab_factory, hathi_submit_factory
 
 
 class AbsCheckSuite(metaclass=abc.ABCMeta):
@@ -73,7 +71,9 @@ class CheckSuiteFactory:
         self.load_suites()
 
     def load_suites(self):
-        classes = getmembers(sys.modules[__name__], lambda s: isclass(s) and not isabstract(s))
+        classes = getmembers(
+            sys.modules[__name__], lambda s: isclass(s) and not isabstract(s)
+        )
         for name, _type in classes:
             if isclass(_type) and issubclass(_type, AbsCheckSuite):
                 self.suits.update([[name, _type]])

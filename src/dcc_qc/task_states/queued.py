@@ -19,7 +19,7 @@ class TaskQueued(AbsTask):
                 if self._context._errors or not p.result.valid:
                     status = self._context.valid_states["failed"]
             except Exception:
-                raise RuntimeError("Error running process: {}".format(p.name))
+                raise RuntimeError(f"Error running process: {p.name}")
 
         self._context._state = status
 

@@ -1,9 +1,6 @@
-from dcc_qc.packages.abs_package import AbsPackage, PackageItem
-from dcc_qc import packages
-import typing
 import os
-import itertools
-from collections import namedtuple
+
+from dcc_qc.packages.abs_package import AbsPackage, PackageItem
 
 
 class HathiSubmitPackage(AbsPackage):
@@ -15,5 +12,5 @@ class HathiSubmitPackage(AbsPackage):
                 identifier=package_path.name,
                 directories={
                     "access": package_path.path,
-                }
+                },
             )

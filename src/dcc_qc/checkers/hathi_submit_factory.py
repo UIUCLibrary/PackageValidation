@@ -1,6 +1,9 @@
-from dcc_qc import checkers
-from dcc_qc.checkers.abs_checkers import AbsComponentTesterFactory, AbsPackageFactory
-from . import hathi_submit
+from dcc_qc.checkers import hathi_submit
+from dcc_qc.checkers.abs_checkers import (
+    AbsComponentTesterFactory,
+    AbsPackageFactory,
+)
+
 
 class AccessCheckers(AbsComponentTesterFactory):
     @staticmethod

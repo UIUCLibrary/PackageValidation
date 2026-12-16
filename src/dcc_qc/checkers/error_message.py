@@ -7,6 +7,6 @@ class ValidationError:
 
     def __str__(self):
         if self.source:
-            return "{}: {}".format(self.source, self.message)
+            return f"{self.source}: {self.message}"
         else:
             return self.message

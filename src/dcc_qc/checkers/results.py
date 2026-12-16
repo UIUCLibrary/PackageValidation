@@ -17,6 +17,5 @@ class Results:
         return self._errors
 
     def __str__(self) -> str:
-        return "The result of {} {} valid.".format(self._name, "is not" if not self.valid else "is")
-
-
+        verb = "is not" if not self.valid else "is"
+        return f"The result of {self._name} {verb} valid."
